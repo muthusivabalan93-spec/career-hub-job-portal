@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error - Career Hub{% endblock %}
+
+{% block content %}
+<div class="error-container">
+    <div class="error-box">
+        <h1>500</h1>
+        <h2>Server Error</h2>
+        <p>Something went wrong on our end. Please try again later.</p>
+        <a href="/" class="btn btn-primary">Go Home</a>
+    </div>
+</div>
+
+<style>
+.error-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 60vh;
+}
+
+.error-box {
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.error-box h1 {
+    font-size: 5rem;
+    color: #ef4444;
+    margin: 0;
+}
+
+.error-box h2 {
+    font-size: 1.5rem;
+    color: #1f2937;
+    margin: 1rem 0;
+}
+
+.error-box p {
+    color: #6b7280;
+    margin-bottom: 2rem;
+}
+</style>
+{% endblock %}

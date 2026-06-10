@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Jobs - Career Hub{% endblock %}
+
+{% block content %}
+<div class="jobs-container">
+    <div class="jobs-header">
+        <h1>Job Opportunities</h1>
+        <p>Find your perfect job match</p>
+    </div>
+
+    {% if jobs %}
+    <div class="jobs-grid">
+        {% for job in jobs %}
+        <div class="job-card">
+            <div class="job-header">
+                <h2>{{ job.title }}</h2>
+                <p class="company">{{ job.company }}</p>
+            </div>
+
+            <div class="job-details">
+                <p class="location">📍 {{ job.location }}</p>
+                {% if job.salary_range %}
+                <p class="salary">💰 {{ job.salary_range }}</p>
+                {% endif %}
+                <p class="posted-date" style="color: #666; font-size: 0.9rem; margin-bottom: 0.5rem;">📅 Posted: {{ job.created_at.strftime('%Y-%m-%d') if job.created_at else 'Recently' }}</p>
+                
+                {% if job.required_skills %}
+                <div class="skills-tags">
+                    {% for skill in job.required_skills[:3] %}
+                    <span class="skill-tag">{{ skill }}</span>
+                    {% endfor %}
+                    {% if job.required_skills|length > 3 %}
+                    <span class="skill-tag">+{{ job.required_skills|length - 3 }} more</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <p class="job-description">{{ job.description[:150] }}...</p>
+
+            <div class="job-actions">
+                <a href="{{ url_for('job_detail', job_id=job._id) }}" class="btn btn-primary">View Details</a>
+                
+                {% if session.user_id %}
+                    {% set applied = false %}
+                    {% for app in applications %}
+                        {% if app.job_id == job._id %}
+                            {% set applied = true %}
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if applied %}
+                    <button class="btn btn-secondary" disabled>Already Applied</button>
+                    {% endif %}
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-secondary">Login to Apply</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+        {% if page > 1 %}
+        <a href="{{ url_for('jobs_list', page=page-1) }}" class="btn btn-small">← Previous</a>
+        {% endif %}
+
+        <span class="page-info">Page {{ page }} of {{ (total // per_page) + (1 if total % per_page else 0) }}</span>
+
+        {% if (page * per_page) < total %}
+        <a href="{{ url_for('jobs_list', page=page+1) }}" class="btn btn-small">Next →</a>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h2>No jobs available</h2>
+        <p>Check back soon!</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

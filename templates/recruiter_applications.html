@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Applications - Career Hub{% endblock %}
+
+{% block content %}
+<div class="applications-container">
+    <h1>Applications Received</h1>
+    
+    {% if applications %}
+    <div class="applications-list">
+        {% for app in applications %}
+        <div class="application-card recruiter-view">
+            <div class="app-header">
+                <div>
+                    <h2>{{ app.job.title }}</h2>
+                    <p class="applicant-name">From: {{ app.seeker.name }}</p>
+                </div>
+                <select class="status-dropdown" data-app-id="{{ app._id }}" onchange="updateApplicationStatus(this)">
+                    <option value="pending" {% if app.status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="reviewed" {% if app.status == 'reviewed' %}selected{% endif %}>Reviewed</option>
+                    <option value="accepted" {% if app.status == 'accepted' %}selected{% endif %}>Accepted</option>
+                    <option value="rejected" {% if app.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+            </div>
+
+            <div class="app-details">
+                <div class="applicant-info">
+                    <h3>Applicant Information</h3>
+                    <p><strong>Email:</strong> {{ app.seeker.email }}</p>
+                    
+                    {% if app.seeker_profile %}
+                    <p><strong>Title:</strong> {{ app.seeker_profile.title or 'Not specified' }}</p>
+                    <p><strong>Location:</strong> {{ app.seeker_profile.location or 'Not specified' }}</p>
+                    
+                    {% if app.seeker_profile.skills %}
+                    <div class="skills">
+                        <strong>Skills:</strong>
+                        <div class="skills-list">
+                            {% for skill in app.seeker_profile.skills %}
+                            <span class="skill-badge">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if app.seeker_profile.resume_url %}
+                    <p class="resume-link"><strong>Resume:</strong> <a href="{{ app.seeker_profile.resume_url }}" target="_blank">View Resume</a></p>
+                    {% endif %}
+                    {% endif %}
+                </div>
+
+                {% if app.match_score is not none %}
+                <div class="match-score">
+                    <span>Match Score: <strong>{{ app.match_score }}%</strong></span>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: {{ app.match_score }}%"></div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if app.cover_letter %}
+                <div class="cover-letter">
+                    <h3>Cover Letter</h3>
+                    <p>{{ app.cover_letter }}</p>
+                </div>
+                {% endif %}
+
+                <p class="applied-date">Applied: {{ app.created_at.strftime('%Y-%m-%d %H:%M') if app.created_at else 'Recently' }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h2>No applications yet</h2>
+        <p>Applications from job seekers will appear here</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+async function updateApplicationStatus(select) {
+    const appId = select.dataset.appId;
+    const newStatus = select.value;
+    
+    try {
+        const response = await fetch(`/api/application/${appId}/status`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ status: newStatus })
+        });
+        
+        if (response.ok) {
+            alert('Application status updated successfully!');
+        } else {
+            alert('Failed to update status');
+            window.location.reload();
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred');
+        window.location.reload();
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Post a Job - Career Hub{% endblock %}
+
+{% block content %}
+<div class="create-job-container">
+    <h1>Post a New Job</h1>
+    
+    <form id="createJobForm" method="POST" action="/jobs/create" class="job-form">
+        <div class="form-section">
+            <h2>Job Information</h2>
+            
+            <div class="form-group">
+                <label for="title">Job Title *</label>
+                <input type="text" id="title" name="title" required placeholder="e.g., Senior Frontend Developer">
+            </div>
+
+            <div class="form-group">
+                <label for="company">Company *</label>
+                <input type="text" id="company" name="company" required placeholder="Your company name">
+            </div>
+
+            <div class="form-group">
+                <label for="location">Location *</label>
+                <input type="text" id="location" name="location" required placeholder="e.g., San Francisco, CA or Remote">
+            </div>
+
+            <div class="form-group">
+                <label for="salaryRange">Salary Range</label>
+                <input type="text" id="salaryRange" name="salary_range" placeholder="e.g., $120,000 - $180,000">
+            </div>
+
+            <div class="form-group">
+                <label for="startDate">Application Start Date</label>
+                <input type="date" id="startDate" name="start_date">
+            </div>
+
+            <div class="form-group">
+                <label for="endDate">Application End Date</label>
+                <input type="date" id="endDate" name="end_date">
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>Job Description</h2>
+            
+            <div class="form-group">
+                <label for="description">Job Description *</label>
+                <textarea id="description" name="description" rows="6" required placeholder="Describe the role, responsibilities, and what makes it great..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="requirements">Requirements *</label>
+                <textarea id="requirements" name="requirements" rows="6" required placeholder="List the qualifications and experience needed..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="requiredSkills">Required Skills (comma-separated) *</label>
+                <input type="text" id="requiredSkills" name="required_skills" required placeholder="Python, JavaScript, React, etc.">
+                <small>These are used to match with job seekers</small>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Post Job</button>
+            <a href="{{ url_for('recruiter_dashboard') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.getElementById('createJobForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        title: document.getElementById('title').value,
+        company: document.getElementById('company').value,
+        location: document.getElementById('location').value,
+        salary_range: document.getElementById('salaryRange').value,
+        start_date: document.getElementById('startDate').value,
+        end_date: document.getElementById('endDate').value,
+        description: document.getElementById('description').value,
+        requirements: document.getElementById('requirements').value,
+        required_skills: document.getElementById('requiredSkills').value
+    };
+    
+    try {
+        const response = await fetch('/jobs/create', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            alert('Job posted successfully!');
+            window.location.href = '/recruiter/dashboard';
+        } else {
+            const error = await response.json();
+            alert(error.error || 'Failed to post job');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred');
+    }
+});
+</script>
+{% endblock %}

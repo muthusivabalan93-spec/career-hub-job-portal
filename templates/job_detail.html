@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}{{ job.title }} - Career Hub{% endblock %}
+
+{% block content %}
+<div class="job-detail-container">
+    <div class="job-header-detail">
+        <h1>{{ job.title }}</h1>
+        <p class="company-large">{{ job.company }}</p>
+    </div>
+
+    <div class="job-detail-grid">
+        <div class="job-info">
+            <div class="info-section">
+                <h3>Job Details</h3>
+                <div class="detail-row">
+                    <span class="label">Location:</span>
+                    <span class="value">{{ job.location }}</span>
+                </div>
+                {% if job.salary_range %}
+                <div class="detail-row">
+                    <span class="label">Salary:</span>
+                    <span class="value">{{ job.salary_range }}</span>
+                </div>
+                {% endif %}
+                <div class="detail-row">
+                    <span class="label">Posted:</span>
+                    <span class="value">{{ job.created_at.strftime('%Y-%m-%d') if job.created_at else 'Recently' }}</span>
+                </div>
+                {% if job.start_date or job.end_date %}
+                <div class="detail-row">
+                    <span class="label">Apply Window:</span>
+                    <span class="value">
+                        {{ job.start_date.strftime('%Y-%m-%d') if job.start_date else 'Open' }} 
+                        to 
+                        {{ job.end_date.strftime('%Y-%m-%d') if job.end_date else 'Open' }}
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="info-section">
+                <h3>Description</h3>
+                <p>{{ job.description }}</p>
+            </div>
+
+            <div class="info-section">
+                <h3>Requirements</h3>
+                <p>{{ job.requirements }}</p>
+            </div>
+
+            <div class="info-section">
+                <h3>Required Skills</h3>
+                <div class="skills-list">
+                    {% for skill in job.required_skills %}
+                    <span class="skill-badge">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if session.user_id and session.role == 'seeker' %}
+            <div class="apply-section">
+                {% if application %}
+                <p class="success-message">✓ You have already applied for this position</p>
+                <p class="application-status">Status: <strong>{{ application.status }}</strong></p>
+                {% elif (job.start_date and now < job.start_date) %}
+                <div class="message-warning" style="padding: 1rem; background-color: #fff3cd; color: #856404; border-radius: 4px; margin-bottom: 1rem;">
+                    <p>Application window opens on {{ job.start_date.strftime('%Y-%m-%d') }}.</p>
+                </div>
+                {% elif (job.end_date and now > job.end_date) %}
+                <div class="message-warning" style="padding: 1rem; background-color: #f8d7da; color: #721c24; border-radius: 4px; margin-bottom: 1rem;">
+                    <p>Application window closed on {{ job.end_date.strftime('%Y-%m-%d') }}.</p>
+                </div>
+                {% else %}
+                <form id="applyForm">
+                    <div class="form-group">
+                        <label for="coverLetter">Cover Letter (Optional)</label>
+                        <textarea id="coverLetter" name="cover_letter" rows="5" placeholder="Tell the recruiter why you're interested in this role..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Apply Now</button>
+                </form>
+                {% endif %}
+            </div>
+            {% elif not session.user_id %}
+            <div class="apply-section">
+                <a href="{{ url_for('login') }}" class="btn btn-primary btn-full">Login to Apply</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="recruiter-info">
+            <div class="recruiter-card">
+                <h3>About the Recruiter</h3>
+                {% if recruiter %}
+                <div class="recruiter-details">
+                    <p class="recruiter-name">{{ recruiter.name }}</p>
+                    <p class="recruiter-email">{{ recruiter.email }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('applyForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const jobId = '{{ job._id }}';
+    const coverLetter = document.getElementById('coverLetter').value;
+    
+    try {
+        const response = await fetch(`/apply/${jobId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ cover_letter: coverLetter })
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            alert(`Application submitted successfully! Match Score: ${data.match_score}%`);
+            window.location.reload();
+        } else {
+            const error = await response.json();
+            alert(error.error || 'Failed to apply');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred');
+    }
+});
+</script>
+{% endblock %}

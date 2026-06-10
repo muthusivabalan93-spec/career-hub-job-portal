@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - Career Hub{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <h1>Your Profile</h1>
+    
+    <form id="profileForm" method="POST" action="/profile" class="profile-form" enctype="multipart/form-data">
+        <div class="form-section">
+            <h2>Professional Information</h2>
+            
+            <div class="form-group">
+                <label for="title">Job Title / Position</label>
+                <input type="text" id="title" name="title" value="{{ profile.title or '' }}" placeholder="e.g., Senior Developer">
+            </div>
+
+            <div class="form-group">
+                <label for="company">Company</label>
+                <input type="text" id="company" name="company" value="{{ profile.company or '' }}" placeholder="Your current company">
+            </div>
+
+            <div class="form-group">
+                <label for="location">Location</label>
+                <input type="text" id="location" name="location" value="{{ profile.location or '' }}" placeholder="e.g., New York, NY">
+            </div>
+
+            <div class="form-group">
+                <label for="experience">Years of Experience</label>
+                <input type="text" id="experience" name="experience" value="{{ profile.experience or '' }}" placeholder="e.g., 5 years">
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>Skills & Bio</h2>
+            
+            <div class="form-group">
+                <label for="skills">Skills (comma-separated)</label>
+                <input type="text" id="skills" name="skills" value="{{ profile.skills|join(', ') if profile.skills else '' }}" placeholder="Python, JavaScript, React, etc.">
+                <small>Separate skills with commas</small>
+            </div>
+
+            <div class="form-group">
+                <label for="bio">Bio</label>
+                <textarea id="bio" name="bio" rows="4" placeholder="Tell us about yourself...">{{ profile.bio or '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="resume">Resume (PDF, DOC, DOCX)</label>
+                <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx">
+                {% if profile.resume_url %}
+                <small>Current Resume: <a href="{{ profile.resume_url }}" target="_blank">View Resume</a></small>
+                {% endif %}
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Profile</button>
+    </form>
+</div>
+
+<script>
+document.getElementById('profileForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData();
+    formData.append('title', document.getElementById('title').value);
+    formData.append('company', document.getElementById('company').value);
+    formData.append('location', document.getElementById('location').value);
+    formData.append('experience', document.getElementById('experience').value);
+    formData.append('skills', document.getElementById('skills').value);
+    formData.append('bio', document.getElementById('bio').value);
+    
+    const resumeInput = document.getElementById('resume');
+    if (resumeInput.files.length > 0) {
+        formData.append('resume', resumeInput.files[0]);
+    }
+    
+    try {
+        const response = await fetch('/profile', {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (response.ok) {
+            alert('Profile updated successfully!');
+            window.location.reload();
+        } else {
+            const error = await response.json();
+            alert(error.error || 'Failed to update profile');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred');
+    }
+});
+</script>
+{% endblock %}

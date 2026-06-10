@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Recruiter Dashboard - Career Hub{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <h1>Recruiter Dashboard</h1>
+    
+    <div class="recruiter-header">
+        <p>Welcome, {{ session.name }}!</p>
+        <a href="{{ url_for('create_job') }}" class="btn btn-primary">+ Post New Job</a>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="dashboard-card">
+            <h2>Quick Stats</h2>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number">{{ jobs|length }}</span>
+                    <span class="stat-label">Active Jobs</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <h2>Your Job Postings</h2>
+            {% if jobs %}
+            <ul class="job-list">
+                {% for job in jobs %}
+                <li>
+                    <div class="job-item">
+                        <h3>{{ job.title }}</h3>
+                        <p class="company">{{ job.company }}</p>
+                        <p class="location">📍 {{ job.location }}</p>
+                        <div class="job-actions">
+                            <a href="{{ url_for('job_detail', job_id=job._id) }}" class="btn btn-small">View</a>
+                            <a href="/edit/job/{{ job._id }}" class="btn btn-small">Edit</a>
+                        </div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>You haven't posted any jobs yet. <a href="{{ url_for('create_job') }}">Post your first job</a></p>
+            {% endif %}
+        </div>
+
+        <div class="dashboard-card">
+            <h2>Recent Applications</h2>
+            <p><a href="{{ url_for('applications') }}">View all applications</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
